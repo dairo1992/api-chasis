@@ -1,11 +1,11 @@
 import {
-    Entity,
-    PrimaryGeneratedColumn,
-    Column,
-    CreateDateColumn,
-    UpdateDateColumn,
-    OneToMany,
-    BeforeInsert,
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  OneToMany,
+  BeforeInsert,
 } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
 import { CompanyUser } from 'src/companies/domain/entities/company-user.entity';
@@ -13,55 +13,60 @@ import { Company } from 'src/companies/domain/entities/company.entity';
 
 @Entity('users')
 export class User {
-    @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
-    id: number;
+  @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
+  id: number;
 
-    @Column({ type: 'char', length: 36, unique: true })
-    uuid: string;
+  @Column({ type: 'char', length: 36, unique: true })
+  uuid: string;
 
-    @Column({ type: 'varchar', length: 255, unique: true })
-    email: string;
+  @Column({ type: 'varchar', length: 255, unique: true })
+  email: string;
 
-    @Column({ name: 'password_hash', type: 'varchar', length: 255 })
-    passwordHash: string;
+  @Column({ name: 'password_hash', type: 'varchar', length: 255 })
+  passwordHash: string;
 
-    @Column({ name: 'first_name', type: 'varchar', length: 100 })
-    firstName: string;
+  @Column({ name: 'first_name', type: 'varchar', length: 100 })
+  firstName: string;
 
-    @Column({ name: 'last_name', type: 'varchar', length: 100 })
-    lastName: string;
+  @Column({ name: 'last_name', type: 'varchar', length: 100 })
+  lastName: string;
 
-    @Column({ type: 'varchar', length: 20, nullable: true })
-    phone: string;
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  phone: string;
 
-    @Column({ name: 'profile_image_url', type: 'varchar', length: 500, nullable: true })
-    profileImageUrl: string;
+  @Column({
+    name: 'profile_image_url',
+    type: 'varchar',
+    length: 500,
+    nullable: true,
+  })
+  profileImageUrl: string;
 
-    @Column({ name: 'email_verified_at', type: 'timestamp', nullable: true })
-    emailVerifiedAt: Date;
+  @Column({ name: 'email_verified_at', type: 'timestamp', nullable: true })
+  emailVerifiedAt: Date;
 
-    @Column({ name: 'is_active', type: 'boolean', default: true })
-    isActive: boolean;
+  @Column({ name: 'is_active', type: 'boolean', default: true })
+  isActive: boolean;
 
-    @Column({ name: 'last_login_at', type: 'timestamp', nullable: true })
-    lastLoginAt: Date;
+  @Column({ name: 'last_login_at', type: 'timestamp', nullable: true })
+  lastLoginAt: Date;
 
-    @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
-    createdAt: Date;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
+  createdAt: Date;
 
-    @UpdateDateColumn({ name: 'updated_at', type: 'timestamp' })
-    updatedAt: Date;
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamp' })
+  updatedAt: Date;
 
-    @OneToMany(() => CompanyUser, (companyUser) => companyUser.user)
-    companyUsers: CompanyUser[];
+  @OneToMany(() => CompanyUser, (companyUser) => companyUser.user)
+  companyUsers: CompanyUser[];
 
-    @OneToMany(() => Company, (company) => company.owner)
-    ownedCompanies: Company[];
+  @OneToMany(() => Company, (company) => company.owner)
+  ownedCompanies: Company[];
 
-    @BeforeInsert()
-    generateUuid() {
-        if (!this.uuid) {
-            this.uuid = uuidv4();
-        }
+  @BeforeInsert()
+  generateUuid() {
+    if (!this.uuid) {
+      this.uuid = uuidv4();
     }
+  }
 }

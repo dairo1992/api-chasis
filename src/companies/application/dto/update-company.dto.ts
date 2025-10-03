@@ -9,7 +9,7 @@ class CompanyBaseDto {
   @IsString()
   @IsOptional()
   name?: string;
-  
+
   @IsString()
   @IsOptional()
   legalName?: string;
@@ -37,7 +37,7 @@ class CompanyBaseDto {
   @IsString()
   @IsOptional()
   city?: string;
-  
+
   @IsString()
   @IsOptional()
   state?: string;
@@ -56,4 +56,3 @@ class CompanyBaseDto {
  * Hereda todas las propiedades de CompanyBaseDto como opcionales.
  */
 export class UpdateCompanyDto extends PartialType(CompanyBaseDto) {}
-

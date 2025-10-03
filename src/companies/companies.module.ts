@@ -12,4 +12,4 @@ import { TenancyModule } from 'src/tenancy/tenancy.module';
   controllers: [CompaniesController],
   exports: [CompaniesService, TypeOrmModule],
 })
-export class CompaniesModule { }
+export class CompaniesModule {}

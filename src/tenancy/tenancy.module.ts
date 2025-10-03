@@ -17,8 +17,8 @@ import { TenancyGuard } from './application/tenancy.guard';
     {
       provide: APP_GUARD,
       useClass: TenancyGuard,
-    }
+    },
   ],
   exports: [TenancyService],
 })
-export class TenancyModule { }
+export class TenancyModule {}

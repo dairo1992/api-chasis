@@ -9,9 +9,9 @@ import { TenancyService } from './tenancy.service';
 @Injectable()
 export class TenancyGuard implements CanActivate {
   constructor(
-      private readonly tenancyService: TenancyService,
-      private readonly reflector: Reflector
-    ) {}
+    private readonly tenancyService: TenancyService,
+    private readonly reflector: Reflector,
+  ) {}
 
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest();

@@ -17,6 +17,6 @@ export class TenancyService {
   }
 
   getTenantId(): number {
-      return this.tenant?.id;
+    return this.tenant?.id;
   }
 }

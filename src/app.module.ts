@@ -30,4 +30,4 @@ import { TenancyModule } from './tenancy/tenancy.module';
   controllers: [],
   providers: [],
 })
-export class AppModule { }
+export class AppModule {}

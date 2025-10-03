@@ -1,4 +1,10 @@
-import { IsEmail, IsString, MinLength, IsNotEmpty, IsUUID } from 'class-validator';
+import {
+  IsEmail,
+  IsString,
+  MinLength,
+  IsNotEmpty,
+  IsUUID,
+} from 'class-validator';
 
 export class LoginAuthDto {
   @IsEmail()
@@ -8,7 +14,7 @@ export class LoginAuthDto {
   @IsString()
   @MinLength(8)
   password: string;
-  
+
   @IsUUID()
   @IsNotEmpty()
   companyUuid: string;

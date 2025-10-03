@@ -1,6 +1,10 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
-import { ExtractJwt, Strategy, StrategyOptionsWithoutRequest } from 'passport-jwt';
+import {
+  ExtractJwt,
+  Strategy,
+  StrategyOptionsWithoutRequest,
+} from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
 import { TenancyService } from 'src/tenancy/application/tenancy.service';
 import { UsersService } from 'src/users/application/users.service';
@@ -28,7 +32,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     }
 
     // Verificar que el usuario siga perteneciendo a la empresa del token
-    const isUserInCompany = await this.usersService.isUserActiveInCompany(userId, companyId);
+    const isUserInCompany = await this.usersService.isUserActiveInCompany(
+      userId,
+      companyId,
+    );
     if (!isUserInCompany) {
       throw new UnauthorizedException('Acceso a la empresa revocado');
     }

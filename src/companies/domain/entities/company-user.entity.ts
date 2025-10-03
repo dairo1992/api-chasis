@@ -1,41 +1,40 @@
 import {
-    Entity,
-    PrimaryGeneratedColumn,
-    Column,
-    CreateDateColumn,
-    UpdateDateColumn,
-    ManyToOne,
-    JoinColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
 } from 'typeorm';
 import { Company } from './company.entity';
 import { User } from 'src/users/entities/user.entity';
 
-
 @Entity('company_users')
 export class CompanyUser {
-    @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
-    id: number;
+  @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
+  id: number;
 
-    @Column({ name: 'company_id' })
-    companyId: number;
+  @Column({ name: 'company_id' })
+  companyId: number;
 
-    @Column({ name: 'user_id' })
-    userId: number;
+  @Column({ name: 'user_id' })
+  userId: number;
 
-    @Column({ name: 'is_active', type: 'boolean', default: true })
-    isActive: boolean;
+  @Column({ name: 'is_active', type: 'boolean', default: true })
+  isActive: boolean;
 
-    @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
-    createdAt: Date;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
+  createdAt: Date;
 
-    @UpdateDateColumn({ name: 'updated_at', type: 'timestamp' })
-    updatedAt: Date;
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamp' })
+  updatedAt: Date;
 
-    @ManyToOne(() => Company, (company) => company.companyUsers)
-    @JoinColumn({ name: 'company_id' })
-    company: Company;
+  @ManyToOne(() => Company, (company) => company.companyUsers)
+  @JoinColumn({ name: 'company_id' })
+  company: Company;
 
-    @ManyToOne(() => User, (user) => user.companyUsers)
-    @JoinColumn({ name: 'user_id' })
-    user: User;
+  @ManyToOne(() => User, (user) => user.companyUsers)
+  @JoinColumn({ name: 'user_id' })
+  user: User;
 }

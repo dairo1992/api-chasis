@@ -24,13 +24,13 @@ export class Company {
 
   @Column({ type: 'varchar', length: 255 })
   name: string;
-  
+
   @Column({ name: 'owner_user_id' })
   ownerUserId: number;
 
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
-  
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
   createdAt: Date;
 
@@ -40,7 +40,7 @@ export class Company {
   @ManyToOne(() => User, (user) => user.ownedCompanies)
   @JoinColumn({ name: 'owner_user_id' })
   owner: User;
-  
+
   @OneToMany(() => CompanyUser, (companyUser) => companyUser.company)
   companyUsers: CompanyUser[];
 

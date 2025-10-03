@@ -1,4 +1,10 @@
-import { IsString, IsEmail, MinLength, IsNotEmpty } from 'class-validator';
+import {
+  IsString,
+  IsEmail,
+  MinLength,
+  IsNotEmpty,
+  IsUUID,
+} from 'class-validator';
 
 export class CreateUserDto {
   @IsString({ message: 'El nombre debe ser texto' })
@@ -16,4 +22,8 @@ export class CreateUserDto {
   @IsString()
   @MinLength(8, { message: 'La contraseña debe tener al menos 8 caracteres' })
   password: string;
+
+  @IsUUID('4', { message: 'El formato del UUID de la empresa no es válido' })
+  @IsNotEmpty({ message: 'El UUID de la empresa no puede estar vacío' })
+  companyUuid: string;
 }
