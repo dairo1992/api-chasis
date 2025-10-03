@@ -1,98 +1,124 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+API Multi-Tenant con NestJS, DDD y Arquitectura Hexagonal
+Este proyecto es una implementación base para una API robusta, escalable y multi-tenant utilizando NestJS. La arquitectura se basa en los principios de Domain-Driven Design (DDD) y la Arquitectura Hexagonal para lograr un sistema desacoplado, mantenible y fácil de testear.
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+1. Patrón de Diseño y Arquitectura
+Se ha elegido una combinación de Arquitectura Hexagonal y DDD Lite por las siguientes razones:
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Separación de incumbencias: La lógica de negocio (el dominio) no depende de detalles externos como la base de datos, frameworks de API o servicios de terceros. Esto se logra mediante "puertos" (interfaces) y "adaptadores" (implementaciones concretas).
 
-## Description
+Testeabilidad: Al estar el dominio aislado, se pueden realizar pruebas unitarias sobre la lógica de negocio sin necesidad de levantar una base de datos o un servidor web.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+Escalabilidad y Mantenibilidad: Es más fácil cambiar o añadir nuevas tecnologías (ej. cambiar de REST a GraphQL, o de MySQL a PostgreSQL) sin afectar el núcleo de la aplicación.
 
-## Project setup
+Estructura de Directorios
+La estructura está organizada por dominios o módulos de negocio:
 
-```bash
-$ pnpm install
-```
+src
+├── main.ts                 # Punto de entrada de la aplicación
+├── app.module.ts           # Módulo raíz
+│
+├── - 📂 auth/               # Dominio de Autenticación
+│   ├── - 📂 application/     # Lógica de aplicación (casos de uso)
+│   │   ├── - 📂 commands/
+│   │   ├── - 📂 queries/
+│   │   └── - 📄 auth.service.ts
+│   ├── - 📂 domain/           # Lógica de negocio pura (entidades, interfaces)
+│   │   ├── - 📄 entities/
+│   │   └── - 📄 repositories/auth.repository.interface.ts
+│   ├── - 📂 infrastructure/   # Implementación de detalles técnicos
+│   │   ├── - 📄 controllers/auth.controller.ts
+│   │   ├── - 📄 strategies/jwt.strategy.ts
+│   │   └── - 📄 repositories/auth.repository.ts
+│   └── - 📄 auth.module.ts
+│
+├── - 📂 users/               # Dominio de Usuarios (estructura similar)
+├── - 📂 companies/           # Dominio de Empresas (estructura similar)
+├── - 📂 tenancy/             # Lógica para manejar el multi-tenant
+│
+└── - 📂 shared/              # Módulos y utilidades compartidas
+    ├── - 📂 config/          # Configuración de la aplicación (BD, JWT, etc.)
+    ├── - 📂 database/        # Configuración de la conexión a la BD
+    └── - 📂 decorators/      # Decoradores personalizados
 
-## Compile and run the project
+2. Configuración del Entorno
+Prerrequisitos
+Node.js (v18 o superior)
 
-```bash
-# development
-$ pnpm run start
+NPM o Yarn
 
-# watch mode
-$ pnpm run start:dev
+Docker y Docker Compose (recomendado para la base de datos)
 
-# production mode
-$ pnpm run start:prod
-```
+Una base de datos MySQL 8 corriendo (puedes usar el db.sql proporcionado para crear las tablas).
 
-## Run tests
+Pasos de Instalación
+Clonar el repositorio (o crear los archivos):
 
-```bash
-# unit tests
-$ pnpm run test
+# En un proyecto nuevo de NestJS
+nest new mi-api-multitenant
+cd mi-api-multitenant
+# Luego, crea la estructura de archivos como se describe arriba.
 
-# e2e tests
-$ pnpm run test:e2e
+Instalar dependencias:
 
-# test coverage
-$ pnpm run test:cov
-```
+npm install
 
-## Deployment
+Instalar dependencias adicionales para este proyecto:
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+npm install @nestjs/typeorm typeorm mysql2 @nestjs/config @nestjs/jwt passport-jwt @nestjs/passport bcrypt class-validator class-transformer
+npm install -D @types/passport-jwt @types/bcrypt
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Configurar variables de entorno:
 
-```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
-```
+Crea una copia del archivo .env.example y renómbrala a .env.
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Modifica el archivo .env con tus credenciales de la base de datos y un secreto para JWT.
 
-## Resources
+# .env
+DB_HOST=localhost
+DB_PORT=3306
+DB_USERNAME=root
+DB_PASSWORD=secret
+DB_DATABASE=multi_tenant_auth_db
 
-Check out a few resources that may come in handy when working with NestJS:
+JWT_SECRET=tu_super_secreto_aqui
+JWT_EXPIRATION_TIME=3600s
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+Ejecutar la base de datos:
 
-## Support
+Asegúrate de que tu servidor MySQL esté corriendo.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+Crea una base de datos con el nombre que especificaste en DB_DATABASE.
 
-## Stay in touch
+Ejecuta el script db.sql en esa base de datos para crear todas las tablas y datos iniciales.
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+3. Ejecutar la Aplicación
+# Modo desarrollo con hot-reload
+npm run start:dev
 
-## License
+La API estará disponible en http://localhost:3000.
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+4. Endpoints Principales de Autenticación
+POST /auth/register: Registrar un nuevo usuario y su primera empresa.
+
+Body: { "firstName", "lastName", "email", "password", "companyName" }
+
+POST /auth/login: Iniciar sesión.
+
+Body: { "email", "password", "companyUuid" }
+
+El companyUuid es necesario para saber en qué "tenant" está iniciando sesión el usuario. La respuesta incluirá un access_token JWT.
+
+GET /profile: Obtener el perfil del usuario autenticado.
+
+Headers: Authorization: Bearer <access_token>
+
+5. Lógica Multi-Tenant
+El multi-tenancy se maneja a nivel de solicitud.
+
+Al hacer login, el usuario especifica a qué empresa (companyUuid) quiere acceder.
+
+El access_token (JWT) generado contiene el userId y el companyId.
+
+Un guard global (TenancyGuard) se encarga de leer el companyId del token en cada solicitud protegida.
+
+Esta información del "tenant" se adjunta al objeto request para que los servicios y repositorios puedan filtrar los datos y asegurar que un usuario solo vea la información de su empresa.
