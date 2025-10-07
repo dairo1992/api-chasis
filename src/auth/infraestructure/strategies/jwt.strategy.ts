@@ -25,8 +25,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
   async validate(payload: JwtPayload) {
     const { sub: userId, companyId } = payload;
-    console.log(`USUARIO->${userId}`);
-
+    
     // Verificar que el usuario exista
     const user = await this.usersService.findOneById(userId);
     if (!user) {

@@ -2,6 +2,7 @@ import {
   Injectable,
   UnauthorizedException,
   ConflictException,
+  Logger
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
@@ -17,6 +18,7 @@ import { CompanyUser } from 'src/companies/domain/entities/company-user.entity';
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
   constructor(
     private readonly usersService: UsersService,
     private readonly companiesService: CompaniesService,
@@ -44,18 +46,21 @@ export class AuthService {
       user.email = email;
       user.passwordHash = passwordHash;
       const newUser = await transactionalEntityManager.save(user);
+      this.logger.log(`Usuario creado: ${newUser.id} - ${newUser.email}`);
 
       // 3. Crear y guardar la nueva empresa
       const company = new Company();
       company.name = companyName;
       company.owner = newUser;
       const newCompany = await transactionalEntityManager.save(company);
+      this.logger.log(`Empresa creada: ${newCompany.id} - ${newCompany.name}`);
 
       // 4. Asociar el usuario a la empresa
       const companyUser = new CompanyUser();
       companyUser.company = newCompany;
       companyUser.user = newUser;
       await transactionalEntityManager.save(companyUser);
+      this.logger.log(`Usuario ${newUser.id} asociado a empresa ${newCompany.id}`);
 
       return {
         message: 'Registro exitoso. Ahora puedes iniciar sesión.',
@@ -67,19 +72,23 @@ export class AuthService {
 
   async login(loginDto: LoginAuthDto) {
     const { email, password, companyUuid } = loginDto;
+    this.logger.log(`Intento de login: ${email} en empresa ${companyUuid}`);
 
     const user = await this.usersService.findUserWithPassword(email);
     if (!user) {
+      this.logger.warn(`Usuario no encontrado: ${email}`);
       throw new UnauthorizedException('Usuario no encontrado');
     }
-
+    this.logger.log(`Usuario encontrado: ${user.id} - ${user.email}`);
     const isPasswordMatching = await bcrypt.compare(
       password,
       user.passwordHash,
     );
     if (!isPasswordMatching) {
+      this.logger.warn(`Contraseña incorrecta para usuario: ${email}`);
       throw new UnauthorizedException('Contraseña incorrecta');
     }
+    this.logger.log(`Contraseña validada para usuario: ${user.id}`);
 
     const payload: JwtPayload = {
       sub: user.id,
@@ -88,21 +97,28 @@ export class AuthService {
       companyId: 0,
       companyUuid: '',
     };
+
     if (companyUuid) {
       const company = await this.companiesService.findOneByUuid(companyUuid);
       if (!company) {
+        this.logger.warn(`Empresa no encontrada: ${companyUuid}`);
         throw new UnauthorizedException('Empresa no encontrada');
       }
+
+      this.logger.log(`Empresa encontrada: ${company.id} - ${company.name}`);
       const isUserInCompany = await this.companiesService.isUserInCompany(
         company.id,
         user.id,
       );
+
       if (!isUserInCompany) {
+        this.logger.warn(`Usuario ${user.id} no pertenece a empresa ${company.id}`);
         throw new UnauthorizedException('El usuario no pertenece a esta empresa');
       }
       payload.companyId = company.id;
       payload.companyUuid = company.uuid;
     }
+    this.logger.log(`Payload creado:`, JSON.stringify(payload));
 
 
 
