@@ -4,6 +4,7 @@ import {
   MinLength,
   IsNotEmpty,
   IsUUID,
+  IsOptional,
 } from 'class-validator';
 
 export class LoginAuthDto {
@@ -15,7 +16,8 @@ export class LoginAuthDto {
   @MinLength(8)
   password: string;
 
+  @IsOptional()
   @IsUUID()
-  @IsNotEmpty()
+  //@IsNotEmpty()
   companyUuid: string;
 }

@@ -6,7 +6,6 @@ import { User } from './entities/user.entity';
 import { TenancyModule } from 'src/tenancy/tenancy.module';
 import { UsersController } from './infraestructure/controllers/users.controller';
 import { CompaniesModule } from 'src/companies/companies.module';
-import { CompaniesService } from 'src/companies/application/companies.service';
 @Module({
   imports: [
     TypeOrmModule.forFeature([User, CompanyUser]), // <--- SE AÑADE CompanyUser AQUÍ
@@ -14,7 +13,7 @@ import { CompaniesService } from 'src/companies/application/companies.service';
     CompaniesModule,
   ],
   controllers: [UsersController],
-  providers: [UsersService, CompaniesService],
+  providers: [UsersService],
   exports: [UsersService], // Exportamos para que otros módulos (como AuthModule) puedan usarlo
 })
 export class UsersModule {}

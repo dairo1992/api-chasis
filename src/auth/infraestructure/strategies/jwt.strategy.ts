@@ -1,29 +1,31 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
-import {
-  ExtractJwt,
-  Strategy,
-  StrategyOptionsWithoutRequest,
-} from 'passport-jwt';
+import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
-import { TenancyService } from 'src/tenancy/application/tenancy.service';
+import { ModuleRef } from '@nestjs/core';
 import { UsersService } from 'src/users/application/users.service';
+import { TenancyService } from 'src/tenancy/application/tenancy.service';
 import { JwtPayload } from 'src/auth/domain/interfaces/jwt-payload.interface';
+import { log } from 'console';
+
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
     private readonly configService: ConfigService,
     private readonly usersService: UsersService,
-    private readonly tenancyService: TenancyService,
+    private readonly moduleRef: ModuleRef,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: configService.get<string>('JWT_SECRET') || 'fallback-secret', // Provide a fallback or ensure it's always defined
-    } as StrategyOptionsWithoutRequest); // Cast to StrategyOptionsWithoutRequest
+      secretOrKey: configService.get<string>('JWT_SECRET') || 'fallback-secret-key',
+      passReqToCallback: false,
+    });
   }
+
   async validate(payload: JwtPayload) {
     const { sub: userId, companyId } = payload;
+    console.log(`USUARIO->${userId}`);
 
     // Verificar que el usuario exista
     const user = await this.usersService.findOneById(userId);
@@ -32,19 +34,20 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     }
 
     // Verificar que el usuario siga perteneciendo a la empresa del token
-    const isUserInCompany = await this.usersService.isUserActiveInCompany(
-      userId,
-      companyId,
-    );
+    const isUserInCompany = await this.usersService.isUserActiveInCompany(userId, companyId);
     if (!isUserInCompany) {
       throw new UnauthorizedException('Acceso a la empresa revocado');
     }
 
-    // Inyectar el tenant actual en el scope de la solicitud
-    this.tenancyService.setTenant({ id: companyId });
+    // Obtener TenancyService de forma lazy (REQUEST-scoped)
+    try {
+      const tenancyService = await this.moduleRef.resolve(TenancyService);
+      tenancyService.setTenant({ id: companyId });
+    } catch (error) {
+      console.error('Error al resolver TenancyService:', error);
+    }
 
-    // Devolvemos el payload sin la contraseña u otros datos sensibles
-    // Esto estará disponible en `req.user` en los controladores
+    // Devolvemos el payload completo que estará disponible en `req.user`
     return payload;
   }
 }

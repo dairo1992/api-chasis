@@ -22,7 +22,7 @@ export class AuthService {
     private readonly companiesService: CompaniesService,
     private readonly jwtService: JwtService,
     private readonly entityManager: EntityManager,
-  ) {}
+  ) { }
 
   async register(registerDto: RegisterAuthDto) {
     const { firstName, lastName, email, password, companyName } = registerDto;
@@ -70,7 +70,7 @@ export class AuthService {
 
     const user = await this.usersService.findUserWithPassword(email);
     if (!user) {
-      throw new UnauthorizedException('Credenciales inválidas');
+      throw new UnauthorizedException('Usuario no encontrado');
     }
 
     const isPasswordMatching = await bcrypt.compare(
@@ -78,29 +78,33 @@ export class AuthService {
       user.passwordHash,
     );
     if (!isPasswordMatching) {
-      throw new UnauthorizedException('Credenciales inválidas');
-    }
-
-    const company = await this.companiesService.findOneByUuid(companyUuid);
-    if (!company) {
-      throw new UnauthorizedException('Empresa no encontrada');
-    }
-
-    const isUserInCompany = await this.companiesService.isUserInCompany(
-      company.id,
-      user.id,
-    );
-    if (!isUserInCompany) {
-      throw new UnauthorizedException('El usuario no pertenece a esta empresa');
+      throw new UnauthorizedException('Contraseña incorrecta');
     }
 
     const payload: JwtPayload = {
       sub: user.id,
       uuid: user.uuid,
       email: user.email,
-      companyId: company.id,
-      companyUuid: company.uuid,
+      companyId: 0,
+      companyUuid: '',
     };
+    if (companyUuid) {
+      const company = await this.companiesService.findOneByUuid(companyUuid);
+      if (!company) {
+        throw new UnauthorizedException('Empresa no encontrada');
+      }
+      const isUserInCompany = await this.companiesService.isUserInCompany(
+        company.id,
+        user.id,
+      );
+      if (!isUserInCompany) {
+        throw new UnauthorizedException('El usuario no pertenece a esta empresa');
+      }
+      payload.companyId = company.id;
+      payload.companyUuid = company.uuid;
+    }
+
+
 
     return {
       accessToken: this.jwtService.sign(payload),

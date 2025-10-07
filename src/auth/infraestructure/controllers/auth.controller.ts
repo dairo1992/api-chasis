@@ -13,7 +13,7 @@ import { LoginAuthDto } from 'src/auth/application/dto/login-auth.dto';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authService: AuthService) { }
 
   @Post('register')
   async register(@Body() registerDto: RegisterAuthDto) {
@@ -29,6 +29,6 @@ export class AuthController {
   @Get('profile')
   getProfile(@Request() req) {
     // req.user es el payload del JWT validado por JwtStrategy
-    return 'req.user';
+    return req.user;
   }
 }
