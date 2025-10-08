@@ -7,6 +7,9 @@ import { AuthService } from './application/auth.service';
 import { JwtStrategy } from './infraestructure/strategies/jwt.strategy';
 import { UsersModule } from '../users/users.module';
 import { CompaniesModule } from '../companies/companies.module';
+import { RolesModule } from 'src/roles/roles.module';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { CompanyUser } from 'src/companies/domain/entities/company-user.entity';
 
 @Global()
 @Module({
@@ -24,6 +27,8 @@ import { CompaniesModule } from '../companies/companies.module';
     }),
     UsersModule,
     CompaniesModule,
+    RolesModule,
+    TypeOrmModule.forFeature([CompanyUser]),
     // NO importes TenancyModule aquí para evitar dependencias circulares
   ],
   controllers: [AuthController],

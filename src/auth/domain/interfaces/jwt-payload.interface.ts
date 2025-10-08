@@ -4,5 +4,6 @@ export interface JwtPayload {
   email: string;
   companyId: number;
   companyUuid: string;
-  // Puedes añadir roles o permisos aquí si lo deseas
+  role: string;
+  modules: string[];
 }

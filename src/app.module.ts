@@ -6,6 +6,8 @@ import { TenancyModule } from './tenancy/tenancy.module';
 import { UsersModule } from './users/users.module';
 import { CompaniesModule } from './companies/companies.module';
 import { AuthModule } from './auth/auth.module';
+import { ModulesModule } from './modules/modules.module';
+import { RolesModule } from './roles/roles.module';
 
 @Module({
   imports: [
@@ -27,6 +29,8 @@ import { AuthModule } from './auth/auth.module';
     // 4. Módulos de dominio
     UsersModule,
     CompaniesModule,
+    ModulesModule,
+    RolesModule,
     
     // 5. Módulo de autenticación (después de sus dependencias)
     AuthModule,

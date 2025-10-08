@@ -11,10 +11,12 @@ import { CompaniesService } from 'src/companies/application/companies.service';
 import { RegisterAuthDto } from './dto/register-auth.dto';
 import { LoginAuthDto } from './dto/login-auth.dto';
 import { JwtPayload } from '../domain/interfaces/jwt-payload.interface';
-import { EntityManager } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { User } from 'src/users/entities/user.entity';
 import { Company } from 'src/companies/domain/entities/company.entity';
 import { CompanyUser } from 'src/companies/domain/entities/company-user.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import { RolesService } from 'src/roles/application/roles.service';
 
 @Injectable()
 export class AuthService {
@@ -24,6 +26,9 @@ export class AuthService {
     private readonly companiesService: CompaniesService,
     private readonly jwtService: JwtService,
     private readonly entityManager: EntityManager,
+    @InjectRepository(CompanyUser)
+    private readonly companyUserRepository: Repository<CompanyUser>,
+    private readonly rolesService: RolesService,
   ) { }
 
   async register(registerDto: RegisterAuthDto) {
@@ -99,26 +104,31 @@ export class AuthService {
     }
 
     this.logger.log(`Empresa encontrada: ${company.id} - ${company.name}`);
-    const isUserInCompany = await this.companiesService.isUserInCompany(
-      company.id,
-      user.id,
-    );
 
-    if (!isUserInCompany) {
+    const companyUser = await this.companyUserRepository.findOne({
+      where: { companyId: company.id, userId: user.id },
+      relations: ['role', 'role.modules'],
+    });
+
+    if (!companyUser) {
       this.logger.warn(`Usuario ${user.id} no pertenece a empresa ${company.id}`);
       throw new UnauthorizedException('El usuario no pertenece a esta empresa');
     }
+
+    const role = companyUser.role ? companyUser.role.name : '';
+    const modules = companyUser.role ? companyUser.role.modules.map(m => m.name) : [];
+
     const payload: JwtPayload = {
       sub: user.id,
       uuid: user.uuid,
       email: user.email,
       companyId: company.id,
       companyUuid: company.uuid,
+      role: role,
+      modules: modules,
     };
 
     this.logger.log(`Payload creado:`, JSON.stringify(payload));
-
-
 
     return {
       accessToken: this.jwtService.sign(payload),
