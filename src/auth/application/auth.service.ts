@@ -79,45 +79,43 @@ export class AuthService {
       this.logger.warn(`Usuario no encontrado: ${email}`);
       throw new UnauthorizedException('Usuario no encontrado');
     }
+
     this.logger.log(`Usuario encontrado: ${user.id} - ${user.email}`);
     const isPasswordMatching = await bcrypt.compare(
       password,
       user.passwordHash,
     );
+
     if (!isPasswordMatching) {
       this.logger.warn(`Contraseña incorrecta para usuario: ${email}`);
       throw new UnauthorizedException('Contraseña incorrecta');
     }
     this.logger.log(`Contraseña validada para usuario: ${user.id}`);
 
+    const company = await this.companiesService.findOneByUuid(companyUuid);
+    if (!company) {
+      this.logger.warn(`Empresa no encontrada: ${companyUuid}`);
+      throw new UnauthorizedException('Empresa no encontrada');
+    }
+
+    this.logger.log(`Empresa encontrada: ${company.id} - ${company.name}`);
+    const isUserInCompany = await this.companiesService.isUserInCompany(
+      company.id,
+      user.id,
+    );
+
+    if (!isUserInCompany) {
+      this.logger.warn(`Usuario ${user.id} no pertenece a empresa ${company.id}`);
+      throw new UnauthorizedException('El usuario no pertenece a esta empresa');
+    }
     const payload: JwtPayload = {
       sub: user.id,
       uuid: user.uuid,
       email: user.email,
-      companyId: 0,
-      companyUuid: '',
+      companyId: company.id,
+      companyUuid: company.uuid,
     };
 
-    if (companyUuid) {
-      const company = await this.companiesService.findOneByUuid(companyUuid);
-      if (!company) {
-        this.logger.warn(`Empresa no encontrada: ${companyUuid}`);
-        throw new UnauthorizedException('Empresa no encontrada');
-      }
-
-      this.logger.log(`Empresa encontrada: ${company.id} - ${company.name}`);
-      const isUserInCompany = await this.companiesService.isUserInCompany(
-        company.id,
-        user.id,
-      );
-
-      if (!isUserInCompany) {
-        this.logger.warn(`Usuario ${user.id} no pertenece a empresa ${company.id}`);
-        throw new UnauthorizedException('El usuario no pertenece a esta empresa');
-      }
-      payload.companyId = company.id;
-      payload.companyUuid = company.uuid;
-    }
     this.logger.log(`Payload creado:`, JSON.stringify(payload));
 
 
