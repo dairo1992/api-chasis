@@ -18,14 +18,15 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: configService.get<string>('JWT_SECRET') || 'fallback-secret-key',
+      secretOrKey:
+        configService.get<string>('JWT_SECRET') || 'fallback-secret-key',
       passReqToCallback: false,
     });
   }
 
   async validate(payload: JwtPayload) {
     const { sub: userId, companyId } = payload;
-    
+
     // Verificar que el usuario exista
     const user = await this.usersService.findOneById(userId);
     if (!user) {
@@ -33,7 +34,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     }
 
     // Verificar que el usuario siga perteneciendo a la empresa del token
-    const isUserInCompany = await this.usersService.isUserActiveInCompany(userId, companyId);
+    const isUserInCompany = await this.usersService.isUserActiveInCompany(
+      userId,
+      companyId,
+    );
     if (!isUserInCompany) {
       throw new UnauthorizedException('Acceso a la empresa revocado');
     }

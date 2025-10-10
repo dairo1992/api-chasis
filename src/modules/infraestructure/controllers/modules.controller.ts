@@ -1,9 +1,17 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
 import { ModulesService } from 'src/modules/application/modules.service';
 
 @Controller('modules')
 export class ModulesController {
-  constructor(private readonly modulesService: ModulesService) { }
+  constructor(private readonly modulesService: ModulesService) {}
 
   @Post()
   create(@Body() createModuleDto: { name: string; description?: string }) {
@@ -21,7 +29,10 @@ export class ModulesController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateModuleDto: { name?: string; description?: string }) {
+  update(
+    @Param('id') id: string,
+    @Body() updateModuleDto: { name?: string; description?: string },
+  ) {
     return this.modulesService.update(+id, updateModuleDto);
   }
 

@@ -51,7 +51,7 @@ export class UsersService {
     return (
       (await this.userRepository.findOne({
         where: { email },
-        select: ['id', 'uuid', 'email', 'passwordHash', 'isActive'],
+        select: ['id', 'uuid', 'email', 'passwordHash', 'firstName', 'lastName', 'isActive'],
       })) ?? undefined
     );
   }
@@ -72,5 +72,11 @@ export class UsersService {
       },
     });
     return !!companyUser;
+  }
+
+  async updateLastLogin(userId: number): Promise<void> {
+    await this.userRepository.update(userId, {
+      lastLoginAt: new Date(),
+    });
   }
 }

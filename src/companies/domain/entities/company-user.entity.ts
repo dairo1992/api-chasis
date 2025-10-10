@@ -6,10 +6,11 @@ import {
   UpdateDateColumn,
   ManyToOne,
   JoinColumn,
+  OneToMany,
 } from 'typeorm';
 import { Company } from './company.entity';
 import { User } from 'src/users/entities/user.entity';
-import { Role } from 'src/roles/domain/entities/role.entity';
+import { UserCompanyRole } from './user-company-role.entity';
 
 @Entity('company_users')
 export class CompanyUser {
@@ -22,8 +23,17 @@ export class CompanyUser {
   @Column({ name: 'user_id' })
   userId: number;
 
-  @Column({ name: 'role_id', type: 'bigint', unsigned: true, nullable: true })
-  roleId: number;
+  @Column({ name: 'employee_id', type: 'varchar', length: 50, nullable: true })
+  employeeId: string;
+
+  @Column({ name: 'hire_date', type: 'date', nullable: true })
+  hireDate: Date;
+
+  @Column({ name: 'termination_date', type: 'date', nullable: true })
+  terminationDate: Date;
+
+  @Column({ name: 'is_internal', type: 'boolean', default: false })
+  isInternal: boolean;
 
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
@@ -42,7 +52,6 @@ export class CompanyUser {
   @JoinColumn({ name: 'user_id' })
   user: User;
 
-  @ManyToOne(() => Role, (role) => role.companyUsers)
-  @JoinColumn({ name: 'role_id' })
-  role: Role;
+  @OneToMany(() => UserCompanyRole, userCompanyRole => userCompanyRole.companyUser)
+  userCompanyRoles: UserCompanyRole[];
 }

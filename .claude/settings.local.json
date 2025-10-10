@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(sqlite3:*)",
+      "Bash(npm run start:dev:*)",
+      "Bash(timeout:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)",
+      "Bash(curl -X POST http://localhost:3000/api/v1/auth/login -H \"Content-Type: application/json\" -d \"{\"\"email\"\":\"\"dairos.barrios.ramos@gmail.com\"\",\"\"password\"\":\"\"Eliette020522.\"\",\"\"companyUuid\"\":\"\"16207792-a3d1-11f0-b0f5-809133eaec10\"\"}\")",
+      "Bash(taskkill:*)",
+      "Bash(curl -X POST http://localhost:3000/api/v1/auth/login -H \"Content-Type: application/json\" -d \"{\"\"email\"\":\"\"dairos.barrios.ramos@gmail.com\"\",\"\"password\"\":\"\"Eliette020522.\"\",\"\"companyUuid\"\":\"\"16207792-a3d1-11f0-b0f5-809133eaec10\"\"}\" -v)",
+      "Bash(curl -X POST http://localhost:3000/api/v1/auth/register -H \"Content-Type: application/json\" -d \"{\"\"email\"\":\"\"dairos.barrios.ramos@gmail.com\"\",\"\"password\"\":\"\"Eliette020522.\"\",\"\"firstName\"\":\"\"Dairos\"\",\"\"lastName\"\":\"\"Barrios\"\",\"\"companyName\"\":\"\"Empresa de Prueba\"\"}\")"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

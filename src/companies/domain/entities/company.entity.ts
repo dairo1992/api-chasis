@@ -9,10 +9,12 @@ import {
   JoinColumn,
   BeforeInsert,
 } from 'typeorm';
+
 import { v4 as uuidv4 } from 'uuid';
 
 import { CompanyUser } from './company-user.entity';
 import { User } from 'src/users/entities/user.entity';
+import { CompanyRole } from './company-role.entity';
 
 @Entity('companies')
 export class Company {
@@ -43,6 +45,9 @@ export class Company {
 
   @OneToMany(() => CompanyUser, (companyUser) => companyUser.company)
   companyUsers: CompanyUser[];
+
+  @OneToMany(() => CompanyRole, (companyRole) => companyRole.company)
+  companyRoles: CompanyRole[];
 
   @BeforeInsert()
   generateUuid() {

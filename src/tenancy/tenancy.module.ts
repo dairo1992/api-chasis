@@ -11,4 +11,4 @@ import { TenancyService } from './application/tenancy.service';
   ],
   exports: [TenancyService],
 })
-export class TenancyModule { }
+export class TenancyModule {}

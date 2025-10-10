@@ -8,9 +8,12 @@ export class ModulesService {
   constructor(
     @InjectRepository(Module)
     private readonly moduleRepository: Repository<Module>,
-  ) { }
+  ) {}
 
-  async create(createModuleDto: { name: string; description?: string }): Promise<Module> {
+  async create(createModuleDto: {
+    name: string;
+    description?: string;
+  }): Promise<Module> {
     const module = this.moduleRepository.create(createModuleDto);
     return this.moduleRepository.save(module);
   }
@@ -23,7 +26,10 @@ export class ModulesService {
     return this.moduleRepository.findOneBy({ id });
   }
 
-  async update(id: number, updateModuleDto: { name?: string; description?: string }): Promise<Module | null> {
+  async update(
+    id: number,
+    updateModuleDto: { name?: string; description?: string },
+  ): Promise<Module | null> {
     await this.moduleRepository.update(id, updateModuleDto);
     return this.findOne(id);
   }

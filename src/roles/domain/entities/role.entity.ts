@@ -1,8 +1,18 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToMany, JoinTable, OneToMany } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToMany,
+  JoinTable,
+  OneToMany,
+} from 'typeorm';
 import { Module } from 'src/modules/domain/entities/module.entity';
-import { CompanyUser } from 'src/companies/domain/entities/company-user.entity';
+import { Permission } from 'src/permissions/domain/entities/permission.entity';
+import { UserCompanyRole } from 'src/companies/domain/entities/user-company-role.entity';
 
-@Entity('roles')
+@Entity('company_roles')
 export class Role {
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
   id: number;
@@ -19,7 +29,7 @@ export class Role {
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamp' })
   updatedAt: Date;
 
-  @ManyToMany(() => Module, module => module.roles, { cascade: true })
+  @ManyToMany(() => Module, { cascade: true })
   @JoinTable({
     name: 'role_modules',
     joinColumn: { name: 'role_id', referencedColumnName: 'id' },
@@ -27,6 +37,16 @@ export class Role {
   })
   modules: Module[];
 
-  @OneToMany(() => CompanyUser, companyUser => companyUser.role)
-  companyUsers: CompanyUser[];
+  @ManyToMany(() => Permission, (permission) => permission.roles, {
+    cascade: true,
+  })
+  @JoinTable({
+    name: 'role_permissions',
+    joinColumn: { name: 'role_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'permission_id', referencedColumnName: 'id' },
+  })
+  permissions: Permission[];
+
+  @OneToMany(() => UserCompanyRole, userCompanyRole => userCompanyRole.role)
+  userCompanyRoles: UserCompanyRole[];
 }

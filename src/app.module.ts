@@ -8,6 +8,7 @@ import { CompaniesModule } from './companies/companies.module';
 import { AuthModule } from './auth/auth.module';
 import { ModulesModule } from './modules/modules.module';
 import { RolesModule } from './roles/roles.module';
+import { PermissionsModule } from './permissions/permissions.module';
 
 @Module({
   imports: [
@@ -25,17 +26,18 @@ import { RolesModule } from './roles/roles.module';
 
     // 3. Módulos base (sin dependencias de Auth)
     TenancyModule,
-    
+
     // 4. Módulos de dominio
     UsersModule,
     CompaniesModule,
     ModulesModule,
     RolesModule,
-    
+    PermissionsModule,
+
     // 5. Módulo de autenticación (después de sus dependencias)
     AuthModule,
   ],
   controllers: [],
   providers: [],
 })
-export class AppModule { }
+export class AppModule {}
